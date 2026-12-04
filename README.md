@@ -21,7 +21,7 @@ Works with any Node.js framework (Express, NestJS, Fastify, Next.js).
 ```ts
 import { Payriff } from '@payriff-sdk/node';
 
-const payriff = new Payriff({ appKey: process.env.PAYRIFF_APP_KEY! });
+const payriff = new Payriff({ secretKey: process.env.PAYRIFF_SECRET_KEY! });
 
 const order = await payriff.orders.create({
   amount: 10,
@@ -42,26 +42,28 @@ Create one `Payriff` instance and reuse it.
 
 | Option | Required | Default | Notes |
 |---|---|---|---|
-| `appKey` | yes | — | Application key from the Payriff dashboard. |
+| `secretKey` | yes | — | Secret key from the Payriff dashboard. |
 | `merchantId` | for payouts and invoices | — | Merchant ID (e.g. `ES1000000`). |
 | `timeout` | no | `60000` | Request timeout in milliseconds. Bank operations can take tens of seconds. |
-| `region` | no | `'azerbaijan'` | API region: `'azerbaijan'` or `'saudi'`. Sets the base URL and the default currency. |
+| `region` | no | `'azerbaijan'` | API region: `'azerbaijan'` or `'ksa'`. Sets the base URL and the default currency. |
 | `baseUrl` | no | from `region` | Override the API URL, e.g. for testing. The currency still comes from `region`. |
 
-Keep the app key in an environment variable or secret store. Never commit it.
+Keep the secret key in an environment variable or secret store. Never commit it.
+Versions before 0.3.0 called it the app key; the `appKey` option still works but is deprecated.
 
-### Saudi Arabia
+### Saudi Arabia (KSA)
 
 ```ts
-const payriff = new Payriff({ appKey: process.env.PAYRIFF_APP_KEY!, region: 'saudi' });
+const payriff = new Payriff({ secretKey: process.env.PAYRIFF_SECRET_KEY!, region: 'ksa' });
 ```
 
 | Region | API | Default currency |
 |---|---|---|
 | `'azerbaijan'` | `https://api.payriff.com` | `AZN` |
-| `'saudi'` | `https://api.gccpay.sa` | `SAR` |
+| `'ksa'` | `https://api.gccpay.sa` | `SAR` |
 
-Use the app key from the dashboard of the same region (`dashboard.gccpay.sa` for Saudi Arabia).
+Use the secret key from the dashboard of the same region (`dashboard.gccpay.sa` for KSA).
+`'saudi'` still works but is deprecated; use `'ksa'`.
 A `currency` passed on a request always wins over the region default.
 
 ## Orders
@@ -86,6 +88,10 @@ await payriff.orders.expire(created.orderId);                       // cancel an
 
 const receiptPdf: Buffer = await payriff.orders.downloadReceipt(created.orderId);
 ```
+
+`created.clientSecret` is set only when the application has an active publishable key; otherwise it
+is `undefined`. Pass it with the order ID to the Payriff web or mobile SDK, which takes the payment in
+the customer's browser or app. Treat it as a secret: don't log it or put it in URLs.
 
 `paymentStatus` is a string such as `APPROVED`, `DECLINED`, `PREAUTH_APPROVED` or `REFUNDED`. Values that
 this SDK version does not know yet are passed through unchanged.
@@ -146,7 +152,7 @@ Payouts require `merchantId` on the client.
 
 ```ts
 const payriff = new Payriff({
-  appKey: process.env.PAYRIFF_APP_KEY!,
+  secretKey: process.env.PAYRIFF_SECRET_KEY!,
   merchantId: process.env.PAYRIFF_MERCHANT_ID,
 });
 
@@ -212,7 +218,7 @@ and `responseId` (quote it when contacting support).
 
 | Error | When |
 |---|---|
-| `AuthenticationError` | App key rejected (`14010`, `14013`, `14014`, `14015`) |
+| `AuthenticationError` | Secret key rejected (`14010`, `14013`, `14014`, `14015`) |
 | `ValidationError` | Invalid request (`15400` or HTTP 400) |
 | `RequestRejectedError` | Business refusal (`01000`), e.g. application under review |
 | `InsufficientBalanceError` | Not enough wallet balance for a payout (`01200`) |

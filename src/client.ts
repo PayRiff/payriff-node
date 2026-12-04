@@ -8,7 +8,9 @@ import { Transport } from './transport';
 import type { Currency, Region } from './types';
 
 export interface PayriffOptions {
-  appKey: string;
+  secretKey?: string;
+  /** @deprecated Use secretKey. */
+  appKey?: string;
   merchantId?: string;
   timeout?: number;
   region?: Region;
@@ -17,6 +19,7 @@ export interface PayriffOptions {
 
 const REGIONS: Record<Region, { baseUrl: string; currency: Currency }> = {
   azerbaijan: { baseUrl: 'https://api.payriff.com', currency: 'AZN' },
+  ksa: { baseUrl: 'https://api.gccpay.sa', currency: 'SAR' },
   saudi: { baseUrl: 'https://api.gccpay.sa', currency: 'SAR' },
 };
 
@@ -29,8 +32,9 @@ export class Payriff {
   readonly invoices: InvoicesApi;
 
   constructor(options: PayriffOptions) {
-    if (!options || typeof options.appKey !== 'string' || options.appKey.trim() === '') {
-      throw new TypeError('appKey is required');
+    const secretKey = options?.secretKey ?? options?.appKey;
+    if (typeof secretKey !== 'string' || secretKey.trim() === '') {
+      throw new TypeError('secretKey is required');
     }
     const timeout = options.timeout ?? 60_000;
     if (!Number.isFinite(timeout) || timeout <= 0) throw new RangeError('timeout must be a positive number of milliseconds');
@@ -39,7 +43,7 @@ export class Payriff {
     const region = REGIONS[regionName];
     const transport = new Transport({
       baseUrl: options.baseUrl ?? region.baseUrl,
-      appKey: options.appKey,
+      secretKey,
       merchantId: options.merchantId,
       timeout,
     });

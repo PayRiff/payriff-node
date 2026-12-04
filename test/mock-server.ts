@@ -40,7 +40,7 @@ export class MockServer {
   }
 
   client(options: Partial<PayriffOptions> = {}): Payriff {
-    return new Payriff({ appKey: 'app-key', merchantId: 'ES1000000', baseUrl: this.url, ...options });
+    return new Payriff({ secretKey: 'secret-key', merchantId: 'ES1000000', baseUrl: this.url, ...options });
   }
 
   async start(): Promise<void> {

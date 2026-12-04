@@ -1,5 +1,5 @@
 export type Currency = 'AZN' | 'USD' | 'EUR' | 'PKR' | 'AED' | 'SAR';
-export type Region = 'azerbaijan' | 'saudi';
+export type Region = 'azerbaijan' | 'ksa' | 'saudi';
 export type Language = 'AZ' | 'EN' | 'RU' | 'AR';
 export type Operation = 'PURCHASE' | 'PRE_AUTH' | 'COMPLETE' | 'REFUND' | 'REVERSE';
 export type AutoPaymentType = 'NONE' | 'DEFAULT' | 'RECURRING';
@@ -220,6 +220,7 @@ export interface CreateOrderResponse {
   amount?: number;
   fee?: number;
   totalAmount?: number;
+  clientSecret?: string;
 }
 
 export interface DirectPayResponse {

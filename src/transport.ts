@@ -14,7 +14,7 @@ export interface ApiRequest {
 
 export interface TransportOptions {
   baseUrl: string;
-  appKey: string;
+  secretKey: string;
   merchantId?: string;
   timeout: number;
 }
@@ -51,7 +51,7 @@ export class Transport {
     const headers: Record<string, string> = {
       Accept: accept,
       'User-Agent': USER_AGENT,
-      Authorization: this.options.appKey,
+      Authorization: this.options.secretKey,
     };
     for (const [name, value] of Object.entries(request.headers ?? {})) {
       if (value !== undefined) headers[name] = value;

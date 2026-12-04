@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added: `clientSecret` on the `CreateOrderResponse` type, set when the application has an active
+  publishable key. The value was already returned at runtime.
+- The app key is now called the secret key: use the `secretKey` option. `appKey` still works but
+  is deprecated.
+- Added the `'ksa'` region for Saudi Arabia. `'saudi'` still works but is deprecated.
+
 ## 0.2.0 (unreleased)
 
 - Added: Saudi Arabia support via `new Payriff({ ..., region: 'saudi' })`. It uses

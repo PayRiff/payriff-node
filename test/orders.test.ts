@@ -34,7 +34,7 @@ describe('orders', () => {
   test('create sends body and RRN header', async () => {
     server.ok('POST', '/api/v3/orders', {
       orderId: 'ORD-1', paymentUrl: 'https://pay.payriff.com/ORD-1', transactionId: 77,
-      comissionRate: 2.5, amount: 10, fee: 0.25, totalAmount: 10.25,
+      comissionRate: 2.5, amount: 10, fee: 0.25, totalAmount: 10.25, clientSecret: 'pr_cs_v1_abc',
     });
 
     const response = await server.client().orders.create({
@@ -47,7 +47,7 @@ describe('orders', () => {
       requestRrn: 'rrn-1',
     });
 
-    assert.equal(server.last.headers.authorization, 'app-key');
+    assert.equal(server.last.headers.authorization, 'secret-key');
     assert.equal(server.last.headers['x-request-rrn'], 'rrn-1');
     assert.equal(server.last.headers['content-type'], 'application/json');
     assert.deepEqual(server.last.json(), {
@@ -56,8 +56,9 @@ describe('orders', () => {
     });
     assert.deepEqual(response, {
       orderId: 'ORD-1', paymentUrl: 'https://pay.payriff.com/ORD-1', transactionId: 77,
-      commissionRate: 2.5, amount: 10, fee: 0.25, totalAmount: 10.25,
+      commissionRate: 2.5, amount: 10, fee: 0.25, totalAmount: 10.25, clientSecret: 'pr_cs_v1_abc',
     });
+    assert.equal(response.clientSecret, 'pr_cs_v1_abc');
   });
 
   test('create omits RRN header and empty maps', async () => {

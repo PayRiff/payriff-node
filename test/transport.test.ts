@@ -33,7 +33,7 @@ describe('transport', () => {
 
     await server.client().orders.get('ORD-1');
 
-    assert.equal(server.last.headers.authorization, 'app-key');
+    assert.equal(server.last.headers.authorization, 'secret-key');
     assert.equal(server.last.headers['user-agent'], `payriff-node/${VERSION}`);
     assert.equal(server.last.headers.accept, 'application/json');
     assert.equal(server.last.headers['content-type'], undefined);
@@ -140,7 +140,7 @@ describe('transport', () => {
   });
 
   test('connection failure raises PayriffConnectionError', async () => {
-    const client = new Payriff({ appKey: 'app-key', baseUrl: 'http://127.0.0.1:1' });
+    const client = new Payriff({ secretKey: 'secret-key', baseUrl: 'http://127.0.0.1:1' });
 
     const error = await client.orders.get('ORD-1').catch((e: unknown) => e);
 
