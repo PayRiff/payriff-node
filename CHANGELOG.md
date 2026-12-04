@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-04)
 
 - Added: `clientSecret` on the `CreateOrderResponse` type, set when the application has an active
   publishable key. The value was already returned at runtime.
